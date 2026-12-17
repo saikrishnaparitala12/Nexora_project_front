@@ -78,64 +78,96 @@ export function CustomersPage() {
 
   return (
     <AppLayout title="Customers">
-      <div className="p-6 max-w-7xl mx-auto">
+      <div className="mx-auto max-w-7xl p-4 sm:p-6">
         <PageHeader
           title="Customers"
           description={`${customers.length} total customers`}
-          action={canCreate ? <Button onClick={() => setCreateOpen(true)}><Plus className="h-4 w-4" />Add Customer</Button> : undefined}
+          action={
+            canCreate ? (
+              <Button onClick={() => setCreateOpen(true)} leftIcon={<Plus className="h-4 w-4" />}>
+                Add Customer
+              </Button>
+            ) : undefined
+          }
         />
 
-        <div className="bg-white rounded-lg border border-neutral-200 shadow-sm">
+        <div className="bg-white rounded-xl border border-neutral-200 shadow-card overflow-hidden">
           {/* Toolbar */}
-          <div className="flex items-center gap-3 p-4 border-b border-neutral-100">
-            <SearchInput value={search} onChange={v => { setSearch(v); setPage(1) }} placeholder="Search customers…" className="w-64" />
+          <div className="flex items-center gap-3 px-5 py-3.5 border-b border-neutral-100 bg-neutral-50/50">
+            <SearchInput
+              value={search}
+              onChange={v => { setSearch(v); setPage(1) }}
+              placeholder="Search customers…"
+              className="w-64"
+            />
           </div>
 
-          {/* Table */}
           {isLoading ? (
-            <div className="p-4"><TableSkeleton rows={6} cols={5} /></div>
+            <div className="p-5"><TableSkeleton rows={6} cols={5} /></div>
           ) : isError ? (
             <ErrorState onRetry={refetch} />
           ) : paginated.length === 0 ? (
             <EmptyState
-              icon={<Users className="h-12 w-12" />}
+              icon={<Users className="h-7 w-7" />}
               title={search ? 'No customers match your search' : 'No customers yet'}
               description={search ? 'Try a different search term.' : 'Add your first customer to get started.'}
-              action={!search && canCreate ? <Button onClick={() => setCreateOpen(true)}><Plus className="h-4 w-4" />Add Customer</Button> : undefined}
+              action={
+                !search && canCreate ? (
+                  <Button onClick={() => setCreateOpen(true)} leftIcon={<Plus className="h-4 w-4" />}>
+                    Add Customer
+                  </Button>
+                ) : undefined
+              }
             />
           ) : (
             <>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-neutral-100 bg-neutral-50">
-                      <th className="text-left px-4 py-3 text-xs font-medium text-neutral-500 uppercase tracking-wide">Customer</th>
-                      <th className="text-left px-4 py-3 text-xs font-medium text-neutral-500 uppercase tracking-wide hidden md:table-cell">Company</th>
-                      <th className="text-left px-4 py-3 text-xs font-medium text-neutral-500 uppercase tracking-wide hidden lg:table-cell">Status</th>
-                      <th className="text-left px-4 py-3 text-xs font-medium text-neutral-500 uppercase tracking-wide hidden lg:table-cell">Revenue</th>
-                      <th className="text-left px-4 py-3 text-xs font-medium text-neutral-500 uppercase tracking-wide hidden xl:table-cell">Added</th>
-                      <th className="px-4 py-3 w-10" />
+                    <tr className="border-b border-neutral-100 bg-neutral-50/50">
+                      <th className="text-left px-5 py-3 text-xs font-semibold text-neutral-500 uppercase tracking-wider">Customer</th>
+                      <th className="text-left px-5 py-3 text-xs font-semibold text-neutral-500 uppercase tracking-wider hidden md:table-cell">Company</th>
+                      <th className="text-left px-5 py-3 text-xs font-semibold text-neutral-500 uppercase tracking-wider hidden lg:table-cell">Status</th>
+                      <th className="text-left px-5 py-3 text-xs font-semibold text-neutral-500 uppercase tracking-wider hidden lg:table-cell">Revenue</th>
+                      <th className="text-left px-5 py-3 text-xs font-semibold text-neutral-500 uppercase tracking-wider hidden xl:table-cell">Added</th>
+                      <th className="px-5 py-3 w-12" />
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-neutral-50">
+                  <tbody className="divide-y divide-neutral-100">
                     {paginated.map(customer => (
-                      <tr key={customer.id} className="hover:bg-neutral-50 transition-colors cursor-pointer" onClick={() => navigate(`/customers/${customer.id}`)}>
-                        <td className="px-4 py-3">
+                      <tr
+                        key={customer.id}
+                        className="table-row-hover transition-colors cursor-pointer"
+                        onClick={() => navigate(`/customers/${customer.id}`)}
+                      >
+                        <td className="px-5 py-3.5">
                           <div className="flex items-center gap-3">
                             <Avatar name={customer.name} size="sm" />
                             <div>
-                              <p className="font-medium text-neutral-900">{customer.name}</p>
+                              <p className="font-semibold text-neutral-900 text-sm">{customer.name}</p>
                               <p className="text-xs text-neutral-500">{customer.email}</p>
                             </div>
                           </div>
                         </td>
-                        <td className="px-4 py-3 text-neutral-600 hidden md:table-cell">{customer.company || '—'}</td>
-                        <td className="px-4 py-3 hidden lg:table-cell"><StatusBadge status={customer.status} /></td>
-                        <td className="px-4 py-3 font-medium text-neutral-900 hidden lg:table-cell">{formatCurrency(customer.totalRevenue)}</td>
-                        <td className="px-4 py-3 text-neutral-500 hidden xl:table-cell">{formatDate(customer.createdAt)}</td>
-                        <td className="px-4 py-3" onClick={e => e.stopPropagation()}>
+                        <td className="px-5 py-3.5 text-sm text-neutral-600 hidden md:table-cell">
+                          {customer.company || <span className="text-neutral-300">—</span>}
+                        </td>
+                        <td className="px-5 py-3.5 hidden lg:table-cell">
+                          <StatusBadge status={customer.status} />
+                        </td>
+                        <td className="px-5 py-3.5 font-semibold text-neutral-900 text-sm hidden lg:table-cell">
+                          {formatCurrency(customer.totalRevenue)}
+                        </td>
+                        <td className="px-5 py-3.5 text-sm text-neutral-500 hidden xl:table-cell">
+                          {formatDate(customer.createdAt)}
+                        </td>
+                        <td className="px-5 py-3.5" onClick={e => e.stopPropagation()}>
                           <DropdownMenu
-                            trigger={<button className="h-7 w-7 rounded flex items-center justify-center text-neutral-400 hover:bg-neutral-100"><MoreHorizontal className="h-4 w-4" /></button>}
+                            trigger={
+                              <button className="h-7 w-7 rounded-lg flex items-center justify-center text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 transition-colors">
+                                <MoreHorizontal className="h-4 w-4" />
+                              </button>
+                            }
                             items={[
                               { label: 'View', icon: <Eye className="h-4 w-4" />, onClick: () => navigate(`/customers/${customer.id}`) },
                               ...(canEdit ? [{ label: 'Edit', icon: <Pencil className="h-4 w-4" />, onClick: () => setEditCustomer(customer) }] : []),
@@ -148,7 +180,7 @@ export function CustomersPage() {
                   </tbody>
                 </table>
               </div>
-              <div className="px-4 py-3 border-t border-neutral-100">
+              <div className="px-5 py-3.5 border-t border-neutral-100 bg-neutral-50/50">
                 <Pagination page={page} totalPages={totalPages} total={filtered.length} pageSize={PAGE_SIZE} onPageChange={setPage} />
               </div>
             </>
@@ -156,17 +188,12 @@ export function CustomersPage() {
         </div>
       </div>
 
-      {/* Create modal */}
       <Modal open={createOpen} onClose={() => setCreateOpen(false)} title="Add Customer" size="lg">
         <CustomerForm onSubmit={handleCreate} onCancel={() => setCreateOpen(false)} submitLabel="Add Customer" />
       </Modal>
-
-      {/* Edit modal */}
       <Modal open={!!editCustomer} onClose={() => setEditCustomer(null)} title="Edit Customer" size="lg">
         {editCustomer && <CustomerForm defaultValues={editCustomer} onSubmit={handleEdit} onCancel={() => setEditCustomer(null)} submitLabel="Save Changes" />}
       </Modal>
-
-      {/* Delete confirm */}
       <ConfirmDialog
         open={!!deleteCustomer}
         onClose={() => setDeleteCustomer(null)}

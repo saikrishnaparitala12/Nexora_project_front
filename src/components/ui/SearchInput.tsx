@@ -17,10 +17,10 @@ export function SearchInput({ value, onChange, placeholder = 'Search…', classN
         value={value}
         onChange={e => onChange(e.target.value)}
         placeholder={placeholder}
-        className="h-9 w-full rounded-md border border-neutral-200 bg-white pl-8 pr-8 text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+        className="h-9 w-full rounded-lg border border-neutral-300 bg-white pl-8 pr-8 text-sm text-neutral-900 placeholder:text-neutral-400 transition-colors hover:border-neutral-400 focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-500"
       />
       {value && (
-        <button onClick={() => onChange('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600">
+        <button type="button" aria-label="Clear search" onClick={() => onChange('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600">
           <X className="h-3.5 w-3.5" />
         </button>
       )}

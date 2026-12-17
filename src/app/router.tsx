@@ -1,35 +1,125 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom'
-import { LoginPage } from '@/features/auth/pages/LoginPage'
-import { RegisterPage } from '@/features/auth/pages/RegisterPage'
-import { ForgotPasswordPage } from '@/features/auth/pages/ForgotPasswordPage'
-import { DashboardPage } from '@/features/dashboard/pages/DashboardPage'
-import { CustomersPage } from '@/features/customers/pages/CustomersPage'
-import { CustomerDetailPage } from '@/features/customers/pages/CustomerDetailPage'
-import { LeadsPage } from '@/features/leads/pages/LeadsPage'
-import { TasksPage } from '@/features/tasks/pages/TasksPage'
-import { WorkflowsPage } from '@/features/workflows/pages/WorkflowsPage'
-import { WorkflowDetailPage } from '@/features/workflows/pages/WorkflowDetailPage'
-import { QuotationsPage } from '@/features/quotations/pages/QuotationsPage'
-import { InvoicesPage } from '@/features/invoices/pages/InvoicesPage'
-import { ReportsPage } from '@/features/reports/pages/ReportsPage'
-import { SettingsPage } from '@/features/settings/pages/SettingsPage'
 
 export const router = createBrowserRouter([
   { path: '/', element: <Navigate to="/dashboard" replace /> },
-  { path: '/login', element: <LoginPage /> },
-  { path: '/register', element: <RegisterPage /> },
-  { path: '/forgot-password', element: <ForgotPasswordPage /> },
-  { path: '/dashboard', element: <DashboardPage /> },
-  { path: '/customers', element: <CustomersPage /> },
-  { path: '/customers/:id', element: <CustomerDetailPage /> },
-  { path: '/leads', element: <LeadsPage /> },
-  { path: '/tasks', element: <TasksPage /> },
-  { path: '/workflows', element: <WorkflowsPage /> },
-  { path: '/workflows/:id', element: <WorkflowDetailPage /> },
-  { path: '/quotations', element: <QuotationsPage /> },
-  { path: '/invoices', element: <InvoicesPage /> },
-  { path: '/reports', element: <ReportsPage /> },
-  { path: '/settings', element: <SettingsPage /> },
-  { path: '/settings/:section', element: <SettingsPage /> },
+  {
+    path: '/login',
+    lazy: async () => {
+      const { LoginPage } = await import('@/features/auth/pages/LoginPage')
+      return { Component: LoginPage }
+    },
+  },
+  {
+    path: '/register',
+    lazy: async () => {
+      const { RegisterPage } = await import('@/features/auth/pages/RegisterPage')
+      return { Component: RegisterPage }
+    },
+  },
+  {
+    path: '/forgot-password',
+    lazy: async () => {
+      const { ForgotPasswordPage } = await import('@/features/auth/pages/ForgotPasswordPage')
+      return { Component: ForgotPasswordPage }
+    },
+  },
+  {
+    path: '/dashboard',
+    lazy: async () => {
+      const { DashboardPage } = await import('@/features/dashboard/pages/DashboardPage')
+      return { Component: DashboardPage }
+    },
+  },
+  {
+    path: '/customers',
+    lazy: async () => {
+      const { CustomersPage } = await import('@/features/customers/pages/CustomersPage')
+      return { Component: CustomersPage }
+    },
+  },
+  {
+    path: '/customers/:id',
+    lazy: async () => {
+      const { CustomerDetailPage } = await import('@/features/customers/pages/CustomerDetailPage')
+      return { Component: CustomerDetailPage }
+    },
+  },
+  {
+    path: '/leads',
+    lazy: async () => {
+      const { LeadsPage } = await import('@/features/leads/pages/LeadsPage')
+      return { Component: LeadsPage }
+    },
+  },
+  {
+    path: '/tasks',
+    lazy: async () => {
+      const { TasksPage } = await import('@/features/tasks/pages/TasksPage')
+      return { Component: TasksPage }
+    },
+  },
+  {
+    path: '/workflows',
+    lazy: async () => {
+      const { WorkflowsPage } = await import('@/features/workflows/pages/WorkflowsPage')
+      return { Component: WorkflowsPage }
+    },
+  },
+  {
+    path: '/workflows/:id',
+    lazy: async () => {
+      const { WorkflowDetailPage } = await import('@/features/workflows/pages/WorkflowDetailPage')
+      return { Component: WorkflowDetailPage }
+    },
+  },
+  {
+    path: '/quotations',
+    lazy: async () => {
+      const { QuotationsPage } = await import('@/features/quotations/pages/QuotationsPage')
+      return { Component: QuotationsPage }
+    },
+  },
+  {
+    path: '/quotations/:id',
+    lazy: async () => {
+      const { QuotationDetailPage } = await import('@/features/quotations/pages/QuotationDetailPage')
+      return { Component: QuotationDetailPage }
+    },
+  },
+  {
+    path: '/invoices',
+    lazy: async () => {
+      const { InvoicesPage } = await import('@/features/invoices/pages/InvoicesPage')
+      return { Component: InvoicesPage }
+    },
+  },
+  {
+    path: '/invoices/:id',
+    lazy: async () => {
+      const { InvoiceDetailPage } = await import('@/features/invoices/pages/InvoiceDetailPage')
+      return { Component: InvoiceDetailPage }
+    },
+  },
+  {
+    path: '/reports',
+    lazy: async () => {
+      const { ReportsPage } = await import('@/features/reports/pages/ReportsPage')
+      return { Component: ReportsPage }
+    },
+  },
+  {
+    path: '/settings',
+    lazy: async () => {
+      const { SettingsPage } = await import('@/features/settings/pages/SettingsPage')
+      return { Component: SettingsPage }
+    },
+  },
+  {
+    path: '/settings/:section',
+    lazy: async () => {
+      const { SettingsPage } = await import('@/features/settings/pages/SettingsPage')
+      return { Component: SettingsPage }
+    },
+  },
   { path: '*', element: <Navigate to="/dashboard" replace /> },
 ])

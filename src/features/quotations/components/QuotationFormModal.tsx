@@ -108,10 +108,10 @@ export function QuotationFormModal({ open, onClose, defaultValues }: Props) {
         <div>
           <div className="flex items-center justify-between mb-2">
             <p className="text-sm font-medium text-neutral-700">Line Items</p>
-            <Button variant="ghost" size="sm" onClick={addItem}><Plus className="h-3.5 w-3.5" />Add Item</Button>
+            <Button type="button" variant="ghost" size="sm" onClick={addItem}><Plus className="h-3.5 w-3.5" />Add Item</Button>
           </div>
-          <div className="rounded-lg border border-neutral-200 overflow-hidden">
-            <table className="w-full text-xs">
+          <div className="overflow-x-auto rounded-xl border border-neutral-200">
+            <table className="w-full min-w-[540px] text-xs">
               <thead className="bg-neutral-50">
                 <tr>
                   <th className="text-left px-3 py-2 font-medium text-neutral-500">Description</th>
@@ -126,20 +126,20 @@ export function QuotationFormModal({ open, onClose, defaultValues }: Props) {
                 {items.map(item => (
                   <tr key={item.id}>
                     <td className="px-2 py-1.5">
-                      <input className="w-full text-xs border-0 outline-none bg-transparent placeholder:text-neutral-400" placeholder="Item description" value={item.description} onChange={e => updateItem(item.id, 'description', e.target.value)} />
+                      <input aria-label="Item description" className="w-full rounded px-1.5 py-1 text-xs bg-transparent placeholder:text-neutral-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500" placeholder="Item description" value={item.description} onChange={e => updateItem(item.id, 'description', e.target.value)} />
                     </td>
                     <td className="px-2 py-1.5">
-                      <input type="number" min="1" className="w-full text-xs text-right border-0 outline-none bg-transparent" value={item.quantity} onChange={e => updateItem(item.id, 'quantity', Number(e.target.value))} />
+                      <input aria-label="Quantity" type="number" min="1" className="w-full rounded px-1.5 py-1 text-xs text-right bg-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500" value={item.quantity} onChange={e => updateItem(item.id, 'quantity', Number(e.target.value))} />
                     </td>
                     <td className="px-2 py-1.5">
-                      <input type="number" min="0" step="0.01" className="w-full text-xs text-right border-0 outline-none bg-transparent" value={item.unitPrice} onChange={e => updateItem(item.id, 'unitPrice', Number(e.target.value))} />
+                      <input aria-label="Unit price" type="number" min="0" step="0.01" className="w-full rounded px-1.5 py-1 text-xs text-right bg-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500" value={item.unitPrice} onChange={e => updateItem(item.id, 'unitPrice', Number(e.target.value))} />
                     </td>
                     <td className="px-2 py-1.5">
-                      <input type="number" min="0" max="100" className="w-full text-xs text-right border-0 outline-none bg-transparent" value={item.discount} onChange={e => updateItem(item.id, 'discount', Number(e.target.value))} />
+                      <input aria-label="Discount percentage" type="number" min="0" max="100" className="w-full rounded px-1.5 py-1 text-xs text-right bg-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500" value={item.discount} onChange={e => updateItem(item.id, 'discount', Number(e.target.value))} />
                     </td>
                     <td className="px-3 py-1.5 text-right font-medium text-neutral-900">${item.total.toFixed(2)}</td>
                     <td className="px-2 py-1.5">
-                      <button onClick={() => removeItem(item.id)} disabled={items.length === 1} className="text-neutral-300 hover:text-red-500 disabled:opacity-30">
+                      <button type="button" aria-label="Remove line item" onClick={() => removeItem(item.id)} disabled={items.length === 1} className="flex h-7 w-7 items-center justify-center rounded-lg text-neutral-400 hover:bg-danger-50 hover:text-danger-600 disabled:opacity-30">
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </td>

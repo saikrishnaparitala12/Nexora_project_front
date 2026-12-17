@@ -43,7 +43,7 @@ export function CustomerDetailPage() {
 
   if (isLoading) return (
     <AppLayout title="Customer">
-      <div className="p-6 max-w-4xl mx-auto space-y-4">
+      <div className="mx-auto max-w-4xl space-y-4 p-4 sm:p-6">
         <Skeleton className="h-8 w-48" />
         <Skeleton className="h-40 w-full" />
       </div>
@@ -52,13 +52,13 @@ export function CustomerDetailPage() {
 
   if (isError || !customer) return (
     <AppLayout title="Customer">
-      <div className="p-6"><ErrorState onRetry={refetch} /></div>
+      <div className="p-4 sm:p-6"><ErrorState onRetry={refetch} /></div>
     </AppLayout>
   )
 
   return (
     <AppLayout title={customer.name}>
-      <div className="p-6 max-w-4xl mx-auto">
+      <div className="mx-auto max-w-4xl p-4 sm:p-6">
         {/* Back + actions */}
         <div className="flex items-center justify-between mb-6">
           <button onClick={() => navigate('/customers')} className="flex items-center gap-1.5 text-sm text-neutral-500 hover:text-neutral-700">
@@ -72,7 +72,7 @@ export function CustomerDetailPage() {
 
         {/* Header card */}
         <Card className="mb-4">
-          <div className="flex items-start gap-4">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
             <Avatar name={customer.name} size="lg" />
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
@@ -87,7 +87,7 @@ export function CustomerDetailPage() {
                 {customer.city && <span className="flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5 text-neutral-400" />{customer.city}, {customer.country}</span>}
               </div>
             </div>
-            <div className="text-right shrink-0">
+            <div className="shrink-0 sm:ml-auto sm:text-right">
               <p className="text-xs text-neutral-500">Total Revenue</p>
               <p className="text-xl font-bold text-neutral-900">{formatCurrency(customer.totalRevenue)}</p>
             </div>

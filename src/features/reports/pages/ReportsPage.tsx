@@ -2,6 +2,7 @@ import { AppLayout } from '@/app/layouts/AppLayout'
 import { PageHeader } from '@/components/common/PageHeader'
 import { Card, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Skeleton } from '@/components/ui/Skeleton'
+import { ErrorState } from '@/components/ui/EmptyState'
 import {
   AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
@@ -18,7 +19,7 @@ export function ReportsPage() {
   const revenue = useRevenueChart()
   const leadStatus = useLeadsByStatus()
   const invoiceBreakdown = useInvoiceBreakdown()
-  const { data: tasks = [] } = useTasks()
+  const { data: tasks = [], isLoading: tasksLoading, isError: tasksError, refetch: refetchTasks } = useTasks()
 
   const taskCompletion = [
     { name: 'Completed', value: tasks.filter(t => t.status === 'completed').length, color: '#22c55e' },
@@ -30,7 +31,7 @@ export function ReportsPage() {
   if (!canView) {
     return (
       <AppLayout title="Reports">
-        <div className="p-6">
+        <div className="p-4 sm:p-6">
           <AccessDenied message="Reports are available to Owners and Admins only." />
         </div>
       </AppLayout>
@@ -39,24 +40,24 @@ export function ReportsPage() {
 
   return (
     <AppLayout title="Reports">
-      <div className="p-6 max-w-7xl mx-auto space-y-6">
+      <div className="mx-auto max-w-7xl space-y-5 p-4 sm:p-6">
         <PageHeader title="Reports" description="Demo data — sample analytics overview" />
 
-        <div className="rounded-lg bg-blue-50 border border-blue-100 px-4 py-2.5">
-          <p className="text-xs text-blue-700 font-medium">📊 Sample data — all charts display demo data for illustration purposes.</p>
+        <div className="rounded-xl border border-brand-100 bg-brand-50 px-4 py-3">
+          <p className="text-xs font-medium text-brand-700">Sample data — charts show illustrative figures for this demo workspace.</p>
         </div>
 
         <Card>
           <CardHeader>
             <CardTitle>Revenue Overview (Last 6 Months)</CardTitle>
           </CardHeader>
-          {revenue.isLoading ? <Skeleton className="h-56 w-full" /> : (
+          {revenue.isLoading ? <Skeleton className="h-56 w-full rounded-lg" /> : revenue.isError ? <ErrorState title="Revenue data unavailable" onRetry={() => revenue.refetch()} /> : (
             <ResponsiveContainer width="100%" height={220}>
               <AreaChart data={revenue.data} margin={{ top: 4, right: 4, left: -20, bottom: 0 }}>
                 <defs>
                   <linearGradient id="rg" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.15} />
-                    <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#2563eb" stopOpacity={0.15} />
+                    <stop offset="95%" stopColor="#2563eb" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
@@ -65,13 +66,13 @@ export function ReportsPage() {
                 <Tooltip formatter={(v: unknown) => [typeof v === 'number' ? formatCurrency(v) : String(v), '']} contentStyle={{ fontSize: 12, borderRadius: 8, border: '1px solid #e2e8f0' }} />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
                 <Area type="monotone" dataKey="target" stroke="#e2e8f0" strokeWidth={1.5} fill="none" strokeDasharray="4 4" name="Target" />
-                <Area type="monotone" dataKey="revenue" stroke="#3b82f6" strokeWidth={2} fill="url(#rg)" name="Revenue" />
+                <Area type="monotone" dataKey="revenue" stroke="#2563eb" strokeWidth={2} fill="url(#rg)" name="Revenue" />
               </AreaChart>
             </ResponsiveContainer>
           )}
         </Card>
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
           <Card>
             <CardHeader><CardTitle>Customer Growth</CardTitle></CardHeader>
             <ResponsiveContainer width="100%" height={200}>
@@ -80,14 +81,14 @@ export function ReportsPage() {
                 <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={false} tickLine={false} allowDecimals={false} />
                 <Tooltip contentStyle={{ fontSize: 12, borderRadius: 8, border: '1px solid #e2e8f0' }} />
-                <Bar dataKey="customers" fill="#3b82f6" radius={[4, 4, 0, 0]} name="Customers" />
+                <Bar dataKey="customers" fill="#2563eb" radius={[4, 4, 0, 0]} name="Customers" />
               </BarChart>
             </ResponsiveContainer>
           </Card>
 
           <Card>
             <CardHeader><CardTitle>Lead Status Breakdown</CardTitle></CardHeader>
-            {leadStatus.isLoading ? <Skeleton className="h-48 w-full" /> : (
+            {leadStatus.isLoading ? <Skeleton className="h-48 w-full rounded-lg" /> : leadStatus.isError ? <ErrorState title="Lead data unavailable" onRetry={() => leadStatus.refetch()} /> : (
               <div className="flex items-center gap-4">
                 <ResponsiveContainer width="50%" height={180}>
                   <PieChart>
@@ -114,7 +115,7 @@ export function ReportsPage() {
 
           <Card>
             <CardHeader><CardTitle>Invoice Status Breakdown</CardTitle></CardHeader>
-            {invoiceBreakdown.isLoading ? <Skeleton className="h-48 w-full" /> : (
+            {invoiceBreakdown.isLoading ? <Skeleton className="h-48 w-full rounded-lg" /> : invoiceBreakdown.isError ? <ErrorState title="Invoice data unavailable" onRetry={() => invoiceBreakdown.refetch()} /> : invoiceBreakdown.data?.length ? (
               <div className="space-y-2.5">
                 {invoiceBreakdown.data?.map(item => (
                   <div key={item.status} className="flex items-center gap-3">
@@ -126,12 +127,12 @@ export function ReportsPage() {
                   </div>
                 ))}
               </div>
-            )}
+            ) : <p className="py-8 text-center text-sm text-neutral-500">No invoice data available yet.</p>}
           </Card>
 
           <Card>
             <CardHeader><CardTitle>Task Completion</CardTitle></CardHeader>
-            <div className="flex items-center gap-4">
+            {tasksLoading ? <Skeleton className="h-48 w-full rounded-lg" /> : tasksError ? <ErrorState title="Task data unavailable" onRetry={() => refetchTasks()} /> : tasks.length === 0 ? <p className="py-8 text-center text-sm text-neutral-500">No tasks available yet.</p> : <div className="flex items-center gap-4">
               <ResponsiveContainer width="50%" height={180}>
                 <PieChart>
                   <Pie data={taskCompletion} cx="50%" cy="50%" innerRadius={45} outerRadius={70} paddingAngle={2} dataKey="value">
@@ -151,7 +152,7 @@ export function ReportsPage() {
                   </div>
                 ))}
               </div>
-            </div>
+            </div>}
           </Card>
         </div>
       </div>

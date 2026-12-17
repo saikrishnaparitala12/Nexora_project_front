@@ -29,16 +29,16 @@ export function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen bg-neutral-50 flex items-center justify-center p-4">
-      <div className="w-full max-w-sm">
+    <div className="min-h-screen bg-neutral-50 flex items-center justify-center p-4 sm:p-6">
+      <div className="w-full max-w-md">
         <div className="flex items-center justify-center gap-2 mb-8">
-          <div className="h-9 w-9 rounded-xl bg-blue-600 flex items-center justify-center">
+          <div className="h-9 w-9 rounded-xl bg-brand-600 flex items-center justify-center shadow-xs">
             <Zap className="h-5 w-5 text-white" />
           </div>
           <span className="text-xl font-bold text-neutral-900">Nexora</span>
         </div>
 
-        <div className="bg-white rounded-xl border border-neutral-200 shadow-sm p-6">
+        <div className="bg-white rounded-2xl border border-neutral-200 shadow-card p-6 sm:p-8">
           <div className="mb-6">
             <h1 className="text-lg font-semibold text-neutral-900">Create your account</h1>
             <p className="text-sm text-neutral-500 mt-0.5">Start your free workspace today</p>
@@ -58,12 +58,12 @@ export function RegisterPage() {
                 hint="At least 8 characters"
                 {...register('password')}
               />
-              <button type="button" onClick={() => setShowPassword(v => !v)} className="absolute right-3 top-7 text-neutral-400 hover:text-neutral-600">
+              <button type="button" aria-label={showPassword ? 'Hide password' : 'Show password'} onClick={() => setShowPassword(v => !v)} className="absolute right-3 top-7 text-neutral-400 hover:text-neutral-600">
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
             </div>
 
-            {serverError && <p className="text-xs text-red-600 bg-red-50 rounded-md px-3 py-2">{serverError}</p>}
+            {serverError && <p role="alert" className="text-xs text-danger-600 bg-danger-50 border border-danger-100 rounded-lg px-3 py-2">{serverError}</p>}
 
             <Button type="submit" className="w-full" loading={isSubmitting}>
               {isSubmitting ? 'Creating account…' : 'Create account'}
@@ -72,7 +72,7 @@ export function RegisterPage() {
 
           <p className="mt-4 text-center text-sm text-neutral-500">
             Already have an account?{' '}
-            <Link to="/login" className="text-blue-600 font-medium hover:underline">Sign in</Link>
+            <Link to="/login" className="text-brand-600 font-medium hover:underline">Sign in</Link>
           </p>
         </div>
       </div>

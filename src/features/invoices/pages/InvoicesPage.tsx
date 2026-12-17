@@ -1,9 +1,10 @@
 import { useState, useMemo } from 'react'
 import { Plus, MoreHorizontal, Pencil, Trash2, Eye, Receipt } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { AppLayout } from '@/app/layouts/AppLayout'
 import { PageHeader } from '@/components/common/PageHeader'
 import { Button } from '@/components/ui/Button'
+import { Avatar } from '@/components/ui/Avatar'
 import { SearchInput } from '@/components/ui/SearchInput'
 import { StatusBadge } from '@/components/ui/Badge'
 import { ConfirmDialog } from '@/components/ui/Modal'
@@ -62,23 +63,23 @@ export function InvoicesPage() {
   if (!canView) {
     return (
       <AppLayout title="Invoices">
-        <div className="p-6"><AccessDenied message="Invoices are available to Owners and Admins only." /></div>
+        <div className="p-4 sm:p-6"><AccessDenied message="Invoices are available to Owners and Admins only." /></div>
       </AppLayout>
     )
   }
 
   return (
     <AppLayout title="Invoices">
-      <div className="p-6 max-w-7xl mx-auto">
+      <div className="mx-auto max-w-7xl p-4 sm:p-6">
         <PageHeader
           title="Invoices"
           description={`${invoices.length} total invoices`}
           action={canCreate ? <Button onClick={() => setCreateOpen(true)}><Plus className="h-4 w-4" />New Invoice</Button> : undefined}
         />
 
-        <div className="bg-white rounded-lg border border-neutral-200 shadow-sm">
-          <div className="flex items-center gap-3 p-4 border-b border-neutral-100">
-            <SearchInput value={search} onChange={v => { setSearch(v); setPage(1) }} placeholder="Search invoices…" className="w-64" />
+        <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-card">
+          <div className="flex flex-col gap-3 border-b border-neutral-100 p-4 sm:flex-row sm:items-center">
+            <SearchInput value={search} onChange={v => { setSearch(v); setPage(1) }} placeholder="Search invoices…" className="w-full sm:max-w-xs" />
           </div>
 
           {isLoading ? (
@@ -89,6 +90,7 @@ export function InvoicesPage() {
             <EmptyState
               icon={<Receipt className="h-12 w-12" />}
               title="No invoices found"
+              description={search ? 'Try a different invoice number or customer name.' : 'Create your first invoice to track billing and payments.'}
               action={canCreate ? <Button onClick={() => setCreateOpen(true)}><Plus className="h-4 w-4" />New Invoice</Button> : undefined}
             />
           ) : (
@@ -96,32 +98,37 @@ export function InvoicesPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-neutral-100 bg-neutral-50">
-                      <th className="text-left px-4 py-3 text-xs font-medium text-neutral-500 uppercase tracking-wide">Number</th>
-                      <th className="text-left px-4 py-3 text-xs font-medium text-neutral-500 uppercase tracking-wide">Customer</th>
-                      <th className="text-left px-4 py-3 text-xs font-medium text-neutral-500 uppercase tracking-wide hidden md:table-cell">Status</th>
-                      <th className="text-left px-4 py-3 text-xs font-medium text-neutral-500 uppercase tracking-wide hidden lg:table-cell">Total</th>
-                      <th className="text-left px-4 py-3 text-xs font-medium text-neutral-500 uppercase tracking-wide hidden lg:table-cell">Amount Due</th>
-                      <th className="text-left px-4 py-3 text-xs font-medium text-neutral-500 uppercase tracking-wide hidden xl:table-cell">Due Date</th>
+                    <tr className="border-b border-neutral-100 bg-neutral-50/70">
+                      <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-neutral-500">Number</th>
+                      <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-neutral-500">Customer</th>
+                      <th className="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-neutral-500 md:table-cell">Status</th>
+                      <th className="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-neutral-500 lg:table-cell">Total</th>
+                      <th className="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-neutral-500 lg:table-cell">Amount Due</th>
+                      <th className="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-neutral-500 xl:table-cell">Due Date</th>
                       <th className="px-4 py-3 w-10" />
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-neutral-50">
+                  <tbody className="divide-y divide-neutral-100">
                     {paginated.map(inv => (
-                      <tr key={inv.id} className="hover:bg-neutral-50 transition-colors cursor-pointer" onClick={() => navigate(`/invoices/${inv.id}`)}>
-                        <td className="px-4 py-3 font-mono text-xs font-medium text-neutral-700">{inv.number}</td>
-                        <td className="px-4 py-3 font-medium text-neutral-900">{inv.customerName}</td>
-                        <td className="px-4 py-3 hidden md:table-cell"><StatusBadge status={inv.status} /></td>
-                        <td className="px-4 py-3 font-semibold text-neutral-900 hidden lg:table-cell">{formatCurrency(inv.total)}</td>
-                        <td className="px-4 py-3 hidden lg:table-cell">
-                          <span className={inv.amountDue > 0 ? 'text-red-600 font-medium' : 'text-green-600 font-medium'}>
+                      <tr key={inv.id} className="table-row-hover transition-colors">
+                        <td className="px-4 py-3.5"><Link to={`/invoices/${inv.id}`} className="font-mono text-xs font-semibold text-brand-700 hover:text-brand-800 hover:underline">{inv.number}</Link></td>
+                        <td className="px-4 py-3.5">
+                          <div className="flex items-center gap-2.5">
+                            <Avatar name={inv.customerName} size="xs" />
+                            <span className="font-medium text-neutral-900">{inv.customerName}</span>
+                          </div>
+                        </td>
+                        <td className="hidden px-4 py-3.5 md:table-cell"><StatusBadge status={inv.status} /></td>
+                        <td className="hidden px-4 py-3.5 font-semibold text-neutral-900 lg:table-cell">{formatCurrency(inv.total)}</td>
+                        <td className="hidden px-4 py-3.5 lg:table-cell">
+                          <span className={inv.amountDue > 0 ? 'font-medium text-danger-600' : 'font-medium text-success-700'}>
                             {formatCurrency(inv.amountDue)}
                           </span>
                         </td>
-                        <td className="px-4 py-3 text-neutral-500 hidden xl:table-cell">{formatDate(inv.dueDate)}</td>
-                        <td className="px-4 py-3" onClick={e => e.stopPropagation()}>
+                        <td className="hidden px-4 py-3.5 text-neutral-500 xl:table-cell">{formatDate(inv.dueDate)}</td>
+                        <td className="px-4 py-3.5">
                           <DropdownMenu
-                            trigger={<button className="h-7 w-7 rounded flex items-center justify-center text-neutral-400 hover:bg-neutral-100"><MoreHorizontal className="h-4 w-4" /></button>}
+                            trigger={<button aria-label={`Actions for ${inv.number}`} className="flex h-8 w-8 items-center justify-center rounded-lg text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-700"><MoreHorizontal className="h-4 w-4" /></button>}
                             items={[
                               { label: 'View', icon: <Eye className="h-4 w-4" />, onClick: () => navigate(`/invoices/${inv.id}`) },
                               ...(canEdit ? [{ label: 'Edit', icon: <Pencil className="h-4 w-4" />, onClick: () => setEditInvoice(inv) }] : []),
@@ -142,8 +149,8 @@ export function InvoicesPage() {
         </div>
       </div>
 
-      {canCreate && <InvoiceFormModal open={createOpen} onClose={() => setCreateOpen(false)} />}
-      {canEdit && <InvoiceFormModal open={!!editInvoice} onClose={() => setEditInvoice(null)} defaultValues={editInvoice ?? undefined} />}
+      {canCreate && createOpen && <InvoiceFormModal open onClose={() => setCreateOpen(false)} />}
+      {canEdit && editInvoice && <InvoiceFormModal open onClose={() => setEditInvoice(null)} defaultValues={editInvoice} />}
       <ConfirmDialog
         open={!!deleteInvoice}
         onClose={() => setDeleteInvoice(null)}

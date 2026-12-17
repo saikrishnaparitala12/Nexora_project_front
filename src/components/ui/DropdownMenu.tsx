@@ -28,16 +28,22 @@ export function DropdownMenu({ trigger, items, align = 'right' }: DropdownMenuPr
   }, [])
 
   return (
-    <div ref={ref} className="relative inline-block">
+    <div
+      ref={ref}
+      className="relative inline-block"
+      onKeyDown={event => { if (event.key === 'Escape') setOpen(false) }}
+    >
       <div onClick={() => setOpen(v => !v)}>{trigger}</div>
       {open && (
-        <div className={cn(
+        <div role="menu" className={cn(
           'absolute z-50 mt-1 min-w-[160px] rounded-lg border border-neutral-200 bg-white py-1 shadow-lg',
           align === 'right' ? 'right-0' : 'left-0'
         )}>
           {items.map((item, i) => (
             <button
               key={i}
+              type="button"
+              role="menuitem"
               disabled={item.disabled}
               onClick={() => { item.onClick(); setOpen(false) }}
               className={cn(

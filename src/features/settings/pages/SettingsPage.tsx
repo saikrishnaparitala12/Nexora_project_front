@@ -22,8 +22,8 @@ const TEAM_MEMBERS = [
 
 const ROLE_ICON = { owner: Crown, admin: ShieldCheck, member: User }
 const ROLE_COLOR = {
-  owner: 'bg-yellow-50 text-yellow-700',
-  admin: 'bg-blue-50 text-blue-700',
+  owner: 'bg-warning-50 text-warning-700',
+  admin: 'bg-brand-50 text-brand-700',
   member: 'bg-neutral-100 text-neutral-600',
 }
 
@@ -70,30 +70,30 @@ export function SettingsPage() {
 
   return (
     <AppLayout title="Settings">
-      <div className="p-6 max-w-4xl mx-auto">
+      <div className="mx-auto max-w-5xl p-4 sm:p-6">
         <PageHeader title="Settings" description="Manage your account and workspace" />
 
         <div className="flex flex-col gap-6 lg:flex-row">
           {/* Sidebar nav */}
-          <div className="lg:w-48 shrink-0">
-            <nav className="space-y-0.5">
+          <div className="shrink-0 lg:w-52">
+            <nav className="flex gap-1 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0">
               {visibleTabs.map(tab => {
                 const Icon = tab.icon
                 return (
                   <button key={tab.id} onClick={() => setActiveTab(tab.id)}
                     className={cn(
-                      'w-full flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors text-left',
-                      activeTab === tab.id ? 'bg-blue-50 text-blue-700' : 'text-neutral-600 hover:bg-neutral-50'
+                      'flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors lg:w-full',
+                      activeTab === tab.id ? 'bg-brand-50 text-brand-700' : 'text-neutral-600 hover:bg-neutral-50'
                     )}
                   >
-                    <Icon className="h-3.5 w-3.5" />{tab.label}
+                    <Icon className="h-4 w-4 shrink-0" />{tab.label}
                   </button>
                 )
               })}
             </nav>
 
             {/* Role info box */}
-            <div className="mt-4 rounded-lg border border-neutral-200 bg-neutral-50 p-3">
+            <div className="mt-4 hidden rounded-xl border border-neutral-200 bg-white p-3 shadow-card lg:block">
               <p className="text-xs font-medium text-neutral-500 mb-1">Your role</p>
               <div className={cn('inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-semibold capitalize', ROLE_COLOR[user?.role ?? 'member'])}>
                 {user?.role && (() => { const Icon = ROLE_ICON[user.role]; return <Icon className="h-3 w-3" /> })()}
@@ -113,7 +113,7 @@ export function SettingsPage() {
             {/* PROFILE — all roles */}
             {activeTab === 'profile' && (
               <Card>
-                <h2 className="text-sm font-semibold text-neutral-900 mb-4">Profile Settings</h2>
+                <h2 className="mb-4 text-sm font-semibold text-neutral-900">Profile settings</h2>
                 <div className="flex items-center gap-4 mb-6">
                   <Avatar name={user?.name ?? 'User'} size="lg" />
                   <div>
@@ -138,7 +138,7 @@ export function SettingsPage() {
             {/* ORGANIZATION — owner + admin, but only owner can edit */}
             {activeTab === 'organization' && (
               <Card>
-                <h2 className="text-sm font-semibold text-neutral-900 mb-4">Organization Settings</h2>
+                <h2 className="mb-4 text-sm font-semibold text-neutral-900">Organization settings</h2>
                 {!isOwner && (
                   <ReadOnlyNotice message="Only the organization owner can edit these settings. You have read-only access." />
                 )}
@@ -163,9 +163,9 @@ export function SettingsPage() {
 
                   {/* Danger zone — owner only */}
                   {isOwner && (
-                    <div className="mt-6 rounded-lg border border-red-200 bg-red-50 p-4">
-                      <h3 className="text-sm font-semibold text-red-700 mb-1">Danger Zone</h3>
-                      <p className="text-xs text-red-600 mb-3">These actions are irreversible. Proceed with caution.</p>
+                    <div className="mt-6 rounded-xl border border-danger-100 bg-danger-50/60 p-4">
+                      <h3 className="mb-1 text-sm font-semibold text-danger-700">Danger zone</h3>
+                      <p className="mb-3 text-xs text-danger-600">These actions are irreversible. Proceed with caution.</p>
                       <div className="flex flex-col gap-2 sm:flex-row">
                         <Button variant="danger" size="sm" onClick={() => handleDangerAction('Organization transfer')}>
                           Transfer Ownership
@@ -196,12 +196,12 @@ export function SettingsPage() {
                   <ReadOnlyNotice message="You can invite members but only the owner can change roles or remove members." />
                 )}
 
-                <div className="space-y-1">
+                <div className="space-y-1 divide-y divide-neutral-100">
                   {TEAM_MEMBERS.map(member => {
                     const RoleIcon = ROLE_ICON[member.role as keyof typeof ROLE_ICON]
                     const isSelf = member.email === user?.email
                     return (
-                      <div key={member.id} className="flex items-center justify-between py-3 border-b border-neutral-100 last:border-0">
+                      <div key={member.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                         <div className="flex items-center gap-3">
                           <Avatar name={member.name} size="sm" />
                           <div>
@@ -221,9 +221,10 @@ export function SettingsPage() {
                           {/* Role selector — owner only, not for self */}
                           {isOwner && !isSelf ? (
                             <select
+                              aria-label={`Role for ${member.name}`}
                               defaultValue={member.role}
                               onChange={() => success('Role updated', 'Demo: role change simulated.')}
-                              className="text-xs border border-neutral-200 rounded-md px-2 py-1 bg-white text-neutral-700 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                              className="rounded-lg border border-neutral-300 bg-white px-2 py-1.5 text-xs text-neutral-700 focus:outline-none focus:ring-2 focus:ring-brand-500"
                             >
                               <option value="owner">Owner</option>
                               <option value="admin">Admin</option>
@@ -240,7 +241,7 @@ export function SettingsPage() {
                           {isOwner && !isSelf && (
                             <button
                               onClick={() => success('Member removed', 'Demo: removal simulated.')}
-                              className="text-neutral-300 hover:text-red-500 transition-colors"
+                              className="flex h-8 w-8 items-center justify-center rounded-lg text-neutral-400 transition-colors hover:bg-danger-50 hover:text-danger-600"
                               title="Remove member"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
@@ -268,14 +269,14 @@ export function SettingsPage() {
                   ]
                     .filter(item => !item.adminOnly || isAtLeastAdmin)
                     .map(item => (
-                      <div key={item.label} className="flex items-center justify-between">
-                        <div>
+                      <div key={item.label} className="flex items-center justify-between gap-4 border-b border-neutral-100 py-3 last:border-0">
+                        <div className="min-w-0">
                           <p className="text-sm font-medium text-neutral-900">{item.label}</p>
                           <p className="text-xs text-neutral-500">{item.desc}</p>
                         </div>
                         <label className="relative inline-flex items-center cursor-pointer">
-                          <input type="checkbox" defaultChecked className="sr-only peer" />
-                          <div className="w-9 h-5 bg-neutral-200 peer-focus:ring-2 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:bg-blue-600 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all" />
+                          <input type="checkbox" aria-label={item.label} defaultChecked className="sr-only peer" />
+                          <div className="relative h-5 w-9 rounded-full bg-neutral-200 transition-colors after:absolute after:left-0.5 after:top-0.5 after:h-4 after:w-4 after:rounded-full after:bg-white after:transition-transform peer-focus-visible:ring-2 peer-focus-visible:ring-brand-400 peer-focus-visible:ring-offset-2 peer-checked:bg-brand-600 peer-checked:after:translate-x-full" />
                         </label>
                       </div>
                     ))}
@@ -298,7 +299,7 @@ export function SettingsPage() {
                         <button key={t} onClick={() => setTheme(t)}
                           className={cn(
                             'flex-1 rounded-lg border-2 p-3 text-sm font-medium capitalize transition-colors',
-                            theme === t ? 'border-blue-600 text-blue-700 bg-blue-50' : 'border-neutral-200 text-neutral-600 hover:border-neutral-300'
+                            theme === t ? 'border-brand-600 text-brand-700 bg-brand-50' : 'border-neutral-200 text-neutral-600 hover:border-neutral-300'
                           )}
                         >
                           {t}

@@ -23,16 +23,16 @@ const ToastContext = createContext<ToastContextValue | null>(null)
 
 const icons = { success: CheckCircle, error: XCircle, warning: AlertCircle, info: Info }
 const styles = {
-  success: 'border-green-200 bg-green-50 text-green-800',
-  error: 'border-red-200 bg-red-50 text-red-800',
-  warning: 'border-yellow-200 bg-yellow-50 text-yellow-800',
-  info: 'border-blue-200 bg-blue-50 text-blue-800',
+  success: 'border-success-100 bg-success-50 text-success-700',
+  error: 'border-danger-100 bg-danger-50 text-danger-700',
+  warning: 'border-warning-100 bg-warning-50 text-warning-700',
+  info: 'border-brand-100 bg-brand-50 text-brand-700',
 }
 const iconStyles = {
-  success: 'text-green-500',
-  error: 'text-red-500',
-  warning: 'text-yellow-500',
-  info: 'text-blue-500',
+  success: 'text-success-500',
+  error: 'text-danger-500',
+  warning: 'text-warning-500',
+  info: 'text-brand-500',
 }
 
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -60,13 +60,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toasts.map(t => {
           const Icon = icons[t.type]
           return (
-            <div key={t.id} className={cn('flex items-start gap-3 rounded-lg border p-3 shadow-lg', styles[t.type])}>
+        <div key={t.id} role="status" className={cn('flex items-start gap-3 rounded-xl border p-3 shadow-dropdown', styles[t.type])}>
               <Icon className={cn('mt-0.5 h-4 w-4 shrink-0', iconStyles[t.type])} />
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium">{t.title}</p>
                 {t.description && <p className="text-xs mt-0.5 opacity-80">{t.description}</p>}
               </div>
-              <button onClick={() => dismiss(t.id)} className="shrink-0 opacity-60 hover:opacity-100">
+              <button type="button" aria-label="Dismiss notification" onClick={() => dismiss(t.id)} className="shrink-0 opacity-60 hover:opacity-100">
                 <X className="h-3.5 w-3.5" />
               </button>
             </div>
